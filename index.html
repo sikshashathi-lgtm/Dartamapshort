@@ -1,0 +1,429 @@
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>शिक्षा साथी Home Tuition - Tutor Registration Form</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #0c3666;
+            --accent: #e59819;
+            --border: #cbd5e1;
+            --background: #f1f5f9;
+        }
+        * { box-sizing: border-box; font-family: Arial, "Segoe UI", sans-serif; }
+        body { margin: 0; padding: 25px 15px; background: var(--background); color: #1e293b; }
+        .form-container { width: 100%; max-width: 900px; margin: auto; padding: 35px; background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+        .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 25px; }
+        .header h1 { margin: 0; color: var(--primary); font-size: 32px; }
+        .header h3 { margin: 5px 0; color: var(--primary); letter-spacing: 2px; }
+        .tagline { color: var(--accent); font-weight: bold; }
+        .sub { color: #64748b; font-size: 14px; }
+        .section-title { margin: 28px 0 18px; padding-left: 12px; border-left: 4px solid var(--accent); color: var(--primary); font-size: 16px; font-weight: bold; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .form-group { display: flex; flex-direction: column; }
+        .full-width { grid-column: 1 / -1; }
+        label { margin-bottom: 6px; font-size: 13px; color: var(--primary); font-weight: 600; }
+        .np { color: #64748b; font-weight: normal; font-size: 12px; }
+        input, select { width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; background: white; }
+        input[readonly] { background: #f8fafc; }
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 8px; }
+        .checkbox-group label { border: 1px solid var(--border); background: #f8fafc; border-radius: 7px; padding: 8px 10px; font-weight: normal; cursor: pointer; }
+        #map-container { width: 100%; height: 280px; border: 2px solid var(--border); border-radius: 10px; overflow: hidden; }
+        .map-btn { width: max-content; margin-bottom: 10px; padding: 9px 14px; border: none; border-radius: 7px; background: var(--accent); color: white; font-weight: bold; cursor: pointer; }
+        .terms-box { margin-top: 20px; padding: 14px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+        .submit-btn { width: 100%; margin-top: 20px; padding: 15px; border: none; border-radius: 9px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
+        
+        /* PDF TEMPLATE */
+        #pdf-template-wrapper { display: none; position: absolute; left: 0; top: 0; width: 100%; background: #ffffff; z-index: 9999; }
+        #pdf-template { width: 794px; padding: 22px; background: white; color: #111827; margin: 0 auto; }
+        .pdf-header { text-align: center; border-bottom: 3px solid #0c3666; padding-bottom: 7px; margin-bottom: 12px; }
+        .pdf-header h2 { margin: 0; color: #0c3666; font-size: 22px; }
+        .pdf-header .pdf-tagline { margin-top: 3px; color: #e59819; font-size: 11px; font-weight: bold; }
+        .pdf-header .pdf-sub { margin-top: 3px; color: #475569; font-size: 9px; }
+        .pdf-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 10px; font-size: 9px; }
+        .pdf-table th, .pdf-table td { border: 1px solid #64748b; padding: 6px; vertical-align: top; text-align: left; }
+        .pdf-table th { width: 22%; background: #eef3f8; color: #0c3666; font-weight: bold; }
+        .pdf-section { background: #0c3666 !important; color: white !important; font-weight: bold; padding: 6px !important; }
+        .pdf-signatures { display: flex; justify-content: space-between; margin-top: 40px; font-size: 9px; font-weight: bold; }
+        @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <div class="header">
+        <h1>शिक्षा साथी</h1>
+        <h3>HOME TUITION</h3>
+        <p class="tagline">— साथ हाम्रो, सफलता तपाइँको —</p>
+        <p class="sub">Pokhara Tutor Registration Form (गृहशिक्षक दर्ता फारम)</p>
+    </div>
+
+    <form id="tutorForm">
+        <div class="section-title">Application Information (आवेदन विवरण)</div>
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label>Application Date</label>
+                <input type="text" id="reg-date" readonly>
+            </div>
+        </div>
+
+        <div class="section-title">1. Personal Information (व्यक्तिगत विवरण)</div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Full Name <span class="np">(पूरा नाम)</span></label>
+                <input type="text" id="fullname" placeholder="e.g. Ram Bahadur Thapa" required>
+            </div>
+            <div class="form-group">
+                <label>Gender <span class="np">(लिङ्ग)</span></label>
+                <select id="gender">
+                    <option value="">Select Gender</option>
+                    <option>Male (पुरुष)</option>
+                    <option>Female (महिला)</option>
+                    <option>Other (अन्य)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Date of Birth <span class="np">(जन्म मिति)</span></label>
+                <input type="date" id="dob">
+            </div>
+            <div class="form-group">
+                <label>Phone / WhatsApp</label>
+                <input type="tel" id="phone" placeholder="98XXXXXXXX" maxlength="10" required>
+            </div>
+            <div class="form-group">
+                <label>Secondary Phone (Optional)</label>
+                <input type="tel" id="alt-phone" placeholder="98XXXXXXXX" maxlength="10">
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="example@gmail.com">
+            </div>
+        </div>
+
+        <div class="section-title">2. Address & Map Location (ठेगाना र नक्सा)</div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Permanent Address</label>
+                <input type="text" id="permanent-address">
+            </div>
+            <div class="form-group">
+                <label>Current Area / Landmark in Pokhara</label>
+                <input type="text" id="current-area" placeholder="e.g. Near Hallanchowk, Lakeside">
+            </div>
+            <div class="form-group full-width">
+                <label>Do you have a vehicle?</label>
+                <select id="vehicle">
+                    <option value="">Select Vehicle Status</option>
+                    <option>Bike / Scooter</option>
+                    <option>Bicycle</option>
+                    <option>Public Transport / Foot</option>
+                </select>
+            </div>
+            <div class="form-group full-width">
+                <label>Pin Your Location on Map (नक्सामा ठाउँ छान्नुहोस्)</label>
+                <button type="button" class="map-btn" onclick="getCurrentLocation()">📍 Locate My Live Position</button>
+                <div id="map-container"></div>
+            </div>
+            <div class="form-group">
+                <label>Selected Latitude / Longitude</label>
+                <input type="text" id="map-coords" placeholder="Click on map" readonly>
+            </div>
+            <div class="form-group">
+                <label>Google Maps Share Link (Optional)</label>
+                <input type="text" id="google-map-link" placeholder="Paste Google Maps URL">
+            </div>
+            <div class="form-group full-width">
+                <label>Preferred Teaching Locations (Pokhara Area)</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" name="locations" value="Lakeside"> Lakeside</label>
+                    <label><input type="checkbox" name="locations" value="Chipledhunga"> Chipledhunga</label>
+                    <label><input type="checkbox" name="locations" value="New Road"> New Road</label>
+                    <label><input type="checkbox" name="locations" value="Prithvi Chowk"> Prithvi Chowk</label>
+                    <label><input type="checkbox" name="locations" value="Bagar"> Bagar</label>
+                    <label><input type="checkbox" name="locations" value="Lamachaur"> Lamachaur</label>
+                    <label><input type="checkbox" name="locations" value="Amarsingh"> Amarsingh</label>
+                    <label><input type="checkbox" name="locations" value="Birauta"> Birauta</label>
+                    <label><input type="checkbox" name="locations" value="Lekhnath"> Lekhnath</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">3. Academic & Teaching Details</div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Highest Qualification Level</label>
+                <select id="highest-edu">
+                    <option value="">Select Qualification Level</option>
+                    <option>+2 / High School</option>
+                    <option>Bachelor (Running)</option>
+                    <option>Bachelor (Completed)</option>
+                    <option>Masters (Running)</option>
+                    <option>Masters (Completed)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Faculty / Specific Subject</label>
+                <input type="text" id="faculty" placeholder="e.g. BSc CSIT, BBS, B.Ed">
+            </div>
+            <div class="form-group">
+                <label>College / University</label>
+                <input type="text" id="college" placeholder="e.g. PN Campus">
+            </div>
+            <div class="form-group">
+                <label>Current Status</label>
+                <select id="teacher-type">
+                    <option value="">Select Status</option>
+                    <option>University Student</option>
+                    <option>School/College Teacher</option>
+                    <option>Full-time Private Tutor</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Teaching Mode</label>
+                <select id="teaching-mode">
+                    <option value="">Select Mode</option>
+                    <option>Home Tuition (Physical)</option>
+                    <option>Online Tuition</option>
+                    <option>Both Physical & Online</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Experience (Years)</label>
+                <input type="number" id="experience" min="0" placeholder="e.g. 2">
+            </div>
+            <div class="form-group">
+                <label>Preferred Time</label>
+                <select id="preferred-time">
+                    <option value="">Select Time</option>
+                    <option>Morning (6:00 AM - 9:00 AM)</option>
+                    <option>Day Time</option>
+                    <option>Evening (4:00 PM - 7:30 PM)</option>
+                    <option>Flexible</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Expected Fee (NPR / Month)</label>
+                <input type="number" id="expected-fee" placeholder="e.g. 5000">
+            </div>
+            <div class="form-group full-width">
+                <label>Subjects You Can Teach</label>
+                <input type="text" id="subjects" placeholder="e.g. Compulsory Maths, Science, English (Class 8-10)">
+            </div>
+        </div>
+
+        <div class="terms-box">
+            <label>
+                <input type="checkbox" id="terms-check" required>
+                I agree to all terms and certify that all details are correct. (मैले दिएका विवरणहरू सही छन्।)
+            </label>
+        </div>
+
+        <button type="submit" id="submit-btn" class="submit-btn">📄 Submit Data & Download PDF</button>
+    </form>
+</div>
+
+<!-- PDF TEMPLATE WRAPPER -->
+<div id="pdf-template-wrapper">
+    <div id="pdf-template">
+        <div class="pdf-header">
+            <h2>शिक्षा साथी HOME TUITION</h2>
+            <div class="pdf-tagline">— साथ हाम्रो, सफलता तपाइँको —</div>
+            <div class="pdf-sub">Official Tutor Registration Record | Pokhara, Nepal</div>
+        </div>
+
+        <table class="pdf-table">
+            <tr><td colspan="4" class="pdf-section">1. PERSONAL & CONTACT DETAILS</td></tr>
+            <tr>
+                <th>Application Date</th><td id="p-date"></td>
+                <th>Full Name</th><td id="p-name"></td>
+            </tr>
+            <tr>
+                <th>Gender</th><td id="p-gender"></td>
+                <th>Date of Birth</th><td id="p-dob"></td>
+            </tr>
+            <tr>
+                <th>Primary Phone</th><td id="p-phone"></td>
+                <th>Secondary Phone</th><td id="p-altphone"></td>
+            </tr>
+            <tr>
+                <th>Email Address</th><td id="p-email"></td>
+                <th>Permanent Address</th><td id="p-perm"></td>
+            </tr>
+        </table>
+
+        <table class="pdf-table">
+            <tr><td colspan="4" class="pdf-section">2. LOCATION & VEHICLE DETAILS</td></tr>
+            <tr>
+                <th>Current Area</th><td id="p-area"></td>
+                <th>Vehicle</th><td id="p-vehicle"></td>
+            </tr>
+            <tr>
+                <th>Map Coordinates</th><td id="p-coords"></td>
+                <th>Google Maps Link</th><td id="p-maplink"></td>
+            </tr>
+            <tr>
+                <th>Teaching Locations</th><td id="p-locs" colspan="3"></td>
+            </tr>
+        </table>
+
+        <table class="pdf-table">
+            <tr><td colspan="4" class="pdf-section">3. ACADEMIC & TEACHING DETAILS</td></tr>
+            <tr>
+                <th>Highest Qualification</th><td id="p-degree"></td>
+                <th>Faculty / Subject</th><td id="p-faculty"></td>
+            </tr>
+            <tr>
+                <th>College / University</th><td id="p-college"></td>
+                <th>Current Status</th><td id="p-status"></td>
+            </tr>
+            <tr>
+                <th>Teaching Mode</th><td id="p-mode"></td>
+                <th>Experience</th><td id="p-exp"></td>
+            </tr>
+            <tr>
+                <th>Preferred Time</th><td id="p-time"></td>
+                <th>Expected Fee</th><td id="p-fee"></td>
+            </tr>
+            <tr>
+                <th>Teaching Subjects</th><td id="p-subjects" colspan="3"></td>
+            </tr>
+        </table>
+
+        <div class="pdf-signatures">
+            <span>Applicant Signature: __________________</span>
+            <span>Office Verification: __________________</span>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx4I0V9f7oNfSonJwHBZa4Kc7gj8CqULSdM3oMJxTM6nTEteQe9OTTKZ_JEdh0JUVA/exec";
+    let map, marker;
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const today = new Date();
+        document.getElementById("reg-date").value = today.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+        map = L.map("map-container").setView([28.2096, 83.9856], 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+        map.on("click", function (e) { setMapMarker(e.latlng.lat, e.latlng.lng); });
+    });
+
+    function setMapMarker(lat, lng) {
+        if (marker) { marker.setLatLng([lat, lng]); } 
+        else { marker = L.marker([lat, lng], { draggable: true }).addTo(map); }
+        document.getElementById("map-coords").value = lat.toFixed(6) + ", " + lng.toFixed(6);
+    }
+
+    function getCurrentLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                map.setView([lat, lng], 16);
+                setMapMarker(lat, lng);
+            });
+        }
+    }
+
+    function getValue(id) {
+        const el = document.getElementById(id);
+        return el ? (el.value.trim() || "N/A") : "N/A";
+    }
+
+    document.getElementById("tutorForm").addEventListener("submit", generatePDFAndSave);
+
+    async function generatePDFAndSave(event) {
+        event.preventDefault();
+        const button = document.getElementById("submit-btn");
+        button.disabled = true;
+        button.innerText = "Saving to Google Sheet & Generating PDF...";
+
+        /* FILL PDF TEMPLATE DATA */
+        document.getElementById("p-date").textContent = getValue("reg-date");
+        document.getElementById("p-name").textContent = getValue("fullname");
+        document.getElementById("p-gender").textContent = getValue("gender");
+        document.getElementById("p-dob").textContent = getValue("dob");
+        document.getElementById("p-phone").textContent = getValue("phone");
+        document.getElementById("p-altphone").textContent = getValue("alt-phone");
+        document.getElementById("p-email").textContent = getValue("email");
+        document.getElementById("p-perm").textContent = getValue("permanent-address");
+        document.getElementById("p-area").textContent = getValue("current-area");
+        document.getElementById("p-vehicle").textContent = getValue("vehicle");
+        document.getElementById("p-coords").textContent = getValue("map-coords");
+        document.getElementById("p-maplink").textContent = getValue("google-map-link");
+
+        const locations = Array.from(document.querySelectorAll('input[name="locations"]:checked')).map(i => i.value);
+        document.getElementById("p-locs").textContent = locations.length ? locations.join(", ") : "N/A";
+
+        document.getElementById("p-degree").textContent = getValue("highest-edu");
+        document.getElementById("p-faculty").textContent = getValue("faculty");
+        document.getElementById("p-college").textContent = getValue("college");
+        document.getElementById("p-status").textContent = getValue("teacher-type");
+        document.getElementById("p-mode").textContent = getValue("teaching-mode");
+        document.getElementById("p-exp").textContent = getValue("experience") === "N/A" ? "N/A" : getValue("experience") + " Years";
+        document.getElementById("p-time").textContent = getValue("preferred-time");
+        document.getElementById("p-fee").textContent = getValue("expected-fee") === "N/A" ? "N/A" : "NPR " + getValue("expected-fee");
+        document.getElementById("p-subjects").textContent = getValue("subjects");
+
+        /* SEND CLEAN DATA TO GOOGLE APPS SCRIPT (GOOGLE SHEET) */
+        try {
+            const formData = new URLSearchParams();
+            formData.append("regDate", getValue("reg-date"));
+            formData.append("fullname", getValue("fullname"));
+            formData.append("gender", getValue("gender"));
+            formData.append("dob", getValue("dob"));
+            formData.append("phone", getValue("phone"));
+            formData.append("altPhone", getValue("alt-phone"));
+            formData.append("email", getValue("email"));
+            formData.append("permAddress", getValue("permanent-address"));
+            formData.append("currentArea", getValue("current-area"));
+            formData.append("vehicle", getValue("vehicle"));
+            formData.append("mapCoords", getValue("map-coords"));
+            formData.append("googleMapLink", getValue("google-map-link"));
+            formData.append("locations", locations.join(", "));
+            formData.append("highestEdu", getValue("highest-edu"));
+            formData.append("faculty", getValue("faculty"));
+            formData.append("college", getValue("college"));
+            formData.append("teacherType", getValue("teacher-type"));
+            formData.append("teachingMode", getValue("teaching-mode"));
+            formData.append("experience", getValue("experience"));
+            formData.append("preferredTime", getValue("preferred-time"));
+            formData.append("expectedFee", getValue("expected-fee"));
+            formData.append("subjects", getValue("subjects"));
+
+            await fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: formData.toString()
+            });
+        } catch (err) {
+            console.error("Data submission error:", err);
+        }
+
+        /* GENERATE PDF */
+        const wrapper = document.getElementById("pdf-template-wrapper");
+        wrapper.style.display = "block";
+
+        let fileName = getValue("fullname").replace(/[^a-zA-Z0-9 ]/g, "").replace(/\s+/g, "_") + "_Tutor_Registration.pdf";
+        const options = {
+            margin: 0,
+            filename: fileName,
+            image: { type: "jpeg", quality: 0.98 },
+            html2canvas: { scale: 2, backgroundColor: "#ffffff" },
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        };
+
+        await html2pdf().set(options).from(document.getElementById("pdf-template")).save();
+
+        wrapper.style.display = "none";
+        button.disabled = false;
+        button.innerText = "📄 Submit Data & Download PDF";
+    }
+</script>
+</body>
+</html>
